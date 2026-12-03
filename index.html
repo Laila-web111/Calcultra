@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calcultra — a precise, keyboard-friendly calculator with history and light/dark themes.">
+    <meta name="theme-color" content="#080808" id="themeColor">
+    <title>Calcultra — Precision in every calculation</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Set the saved theme before CSS paints, so light-theme users never see a dark flash. -->
+    <script>
+        try {
+            var savedTheme = localStorage.getItem('calcultra.theme.v1');
+            if (savedTheme === 'dark' || savedTheme === 'light') {
+                document.documentElement.dataset.theme = savedTheme;
+            }
+        } catch (error) {
+            /* Storage can be blocked; the default dark theme still works. */
+        }
+    </script>
+</head>
+<body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <header class="app-header">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <div class="brand-copy">
+                    <h1 class="brand-name">Calcultra</h1>
+                    <p class="brand-subtitle">Precision in every calculation</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button id="themeToggle" class="icon-button" type="button"
+                        aria-label="Switch to light theme" title="Switch to light theme">
+                    <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+                    </svg>
+                    <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+
+                <button id="historyToggle" class="icon-button history-button" type="button"
+                        aria-label="Open calculation history" aria-controls="historyPanel"
+                        aria-expanded="false">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7v5l3 2"></path>
+                    </svg>
+                    <span class="button-label">History</span>
+                    <span id="historyCount" class="history-count" hidden>0</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="workspace">
+                <section class="calculator-card" aria-label="Calculator">
+                    <div class="display" role="group" aria-label="Calculation display">
+                        <div class="display-top">
+                            <span class="display-label">CALCULTRA / STANDARD</span>
+                            <span id="statusBadge" class="status-badge">Ready</span>
+                        </div>
+                        <p id="expression" class="expression">&nbsp;</p>
+                        <output id="result" class="result" aria-label="Current result" aria-live="off">0</output>
+                    </div>
+
+                    <div class="keypad" role="group" aria-label="Calculator keypad">
+                        <button class="key key-function" type="button" data-action="clear"
+                                aria-label="All clear (AC)" aria-keyshortcuts="Escape">AC</button>
+                        <button class="key key-function" type="button" data-action="sign"
+                                aria-label="Toggle sign (±)">±</button>
+                        <button class="key key-function" type="button" data-action="percent"
+                                aria-label="Percent (%)" aria-keyshortcuts="%">%</button>
+                        <button class="key key-operator" type="button" data-operator="/"
+                                aria-label="Divide (÷)" aria-keyshortcuts="/">÷</button>
+
+                        <button class="key" type="button" data-value="7" aria-label="7" aria-keyshortcuts="7">7</button>
+                        <button class="key" type="button" data-value="8" aria-label="8" aria-keyshortcuts="8">8</button>
+                        <button class="key" type="button" data-value="9" aria-label="9" aria-keyshortcuts="9">9</button>
+                        <button class="key key-operator" type="button" data-operator="*"
+                                aria-label="Multiply (×)" aria-keyshortcuts="*">×</button>
+
+                        <button class="key" type="button" data-value="4" aria-label="4" aria-keyshortcuts="4">4</button>
+                        <button class="key" type="button" data-value="5" aria-label="5" aria-keyshortcuts="5">5</button>
+                        <button class="key" type="button" data-value="6" aria-label="6" aria-keyshortcuts="6">6</button>
+                        <button class="key key-operator" type="button" data-operator="-"
+                                aria-label="Subtract (−)" aria-keyshortcuts="-">−</button>
+
+                        <button class="key" type="button" data-value="1" aria-label="1" aria-keyshortcuts="1">1</button>
+                        <button class="key" type="button" data-value="2" aria-label="2" aria-keyshortcuts="2">2</button>
+                        <button class="key" type="button" data-value="3" aria-label="3" aria-keyshortcuts="3">3</button>
+                        <button class="key key-operator" type="button" data-operator="+"
+                                aria-label="Add (+)" aria-keyshortcuts="+">+</button>
+
+                        <button class="key key-function" type="button" data-action="backspace"
+                                aria-label="Backspace (⌫)" aria-keyshortcuts="Backspace">⌫</button>
+                        <button class="key" type="button" data-value="0" aria-label="0" aria-keyshortcuts="0">0</button>
+                        <button class="key key-function" type="button" data-action="decimal"
+                                aria-label="Decimal point (.)" aria-keyshortcuts=".">.</button>
+                        <button class="key key-equals" type="button" data-action="equals"
+                                aria-label="Equals (=)" aria-keyshortcuts="Enter =">=</button>
+                    </div>
+
+                    <p class="calculator-hint">Keyboard ready — type anywhere</p>
+                </section>
+
+                <aside class="shortcuts-card" aria-labelledby="shortcutsTitle">
+                    <span class="section-kicker">QUICK REFERENCE</span>
+                    <h2 id="shortcutsTitle">Keyboard shortcuts</h2>
+                    <p>Every button has a matching key. You can use Calcultra without a mouse.</p>
+
+                    <dl class="shortcut-list">
+                        <div class="shortcut-row">
+                            <dt><kbd>0–9</kbd></dt>
+                            <dd>Digits</dd>
+                        </div>
+                        <div class="shortcut-row">
+                            <dt><kbd>+</kbd><kbd>−</kbd><kbd>*</kbd><kbd>/</kbd></dt>
+                            <dd>Operations</dd>
+                        </div>
+                        <div class="shortcut-row">
+                            <dt><kbd>Enter</kbd><kbd>=</kbd></dt>
+                            <dd>Calculate</dd>
+                        </div>
+                        <div class="shortcut-row">
+                            <dt><kbd>⌫</kbd><kbd>Esc</kbd></dt>
+                            <dd>Delete / clear</dd>
+                        </div>
+                    </dl>
+
+                    <div class="precision-note">
+                        <span class="precision-icon" aria-hidden="true">✓</span>
+                        <p><strong>Safe math, always.</strong><br>Expressions are solved step by step — never with <code>eval()</code>.</p>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <div id="historyBackdrop" class="history-backdrop" aria-hidden="true"></div>
+
+    <aside id="historyPanel" class="history-panel" role="dialog" aria-modal="true"
+           aria-labelledby="historyTitle" aria-hidden="true" inert>
+        <div class="history-header">
+            <div>
+                <span class="section-kicker">YOUR WORK</span>
+                <h2 id="historyTitle" class="history-title">Calculation history</h2>
+                <p class="history-subtitle">Saved on this device</p>
+            </div>
+            <button id="historyClose" class="icon-button" type="button" aria-label="Close history">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true" focusable="false">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="history-toolbar">
+            <p>Newest first</p>
+            <button id="clearHistory" class="text-button" type="button">Clear all</button>
+        </div>
+
+        <ul id="historyList" class="history-list" aria-label="Saved calculations"></ul>
+
+        <div id="historyEmpty" class="history-empty" hidden>
+            <span class="empty-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 7v5l3 2"></path>
+                </svg>
+            </span>
+            <h3>No calculations yet</h3>
+            <p>Complete a calculation and it will appear here, ready to reuse.</p>
+        </div>
+    </aside>
+
+    <div id="liveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <script src="script.js" defer></script>
+</body>
+</html>
